@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+
+# Secret Kubernetes configurations
+*secret*.yaml
+!*secret*.example.yaml
+K8s/secret.yaml
+
+# Project notes
+full context project devops , code.md
+# Generated project dump
+project-context.txt
+
+# Local database diagnostics
+server/test-db.js
+
+# Legacy frontend - replaced by client_3
+client/
+
+# Temporarily excluded until repaired
+.github/workflows/deploy.yml
+server/scripts/migrate.js

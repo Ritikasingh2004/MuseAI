@@ -1,0 +1,24 @@
+
+{
+  "name": "quick-ai",
+  "version": "1.0.0",
+  "description": "AI-powered productivity and content creation platform",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "echo \"No root-level tests configured\"",
+    "format": "prettier --write .",
+    "pretty": "prettier --write ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ritikasingh2004/Quick-AI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ritikasingh2004/Quick-AI/issues"
+  },
+  "homepage": "https://github.com/Ritikasingh2004/Quick-AI#readme",
+  "devDependencies": {
+    "prettier": "^3.8.1"
+  }
+}
