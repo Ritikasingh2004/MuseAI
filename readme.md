@@ -1,190 +1,259 @@
-# QuickAI — Production AI SaaS Platform
+# Muse AI — Production AI SaaS Platform
 
-A modern, production-grade AI SaaS platform built with **React 19**, **Node.js/Express 5**, **Neon PostgreSQL**, **Redis (BullMQ)**, and **Clerk Authentication**, orchestrated on **K3s Kubernetes** with automated **GitHub Actions CI/CD** and **Prometheus/Grafana** observability.
+A modern, full-stack AI SaaS platform built with **React 19**, **Node.js**, **Express 5**, **Neon PostgreSQL**, **Redis (BullMQ)**, and **Clerk Authentication**.
 
-- **Live Frontend**: [https://quickai.store](https://quickai.store) (Vercel Edge Network)
-- **Live API Endpoint**: [https://api.quickai.store](https://api.quickai.store) (Cloudflare Zero-Trust Tunnel)
+Muse AI brings multiple AI-powered productivity tools into one unified workspace, helping users improve resumes, prepare for interviews, optimize LinkedIn profiles, generate professional outreach, and manage their career journey.
+
+The platform combines a responsive React frontend, modular backend APIs, asynchronous AI processing, real-time communication, and cloud infrastructure to deliver a scalable AI-powered experience.
+
+The frontend has recently been redesigned with a clean, professional **light UI**, featuring white surfaces, soft grey backgrounds, muted blue accents, subtle shadows, and consistent typography.
+
+---
+
+## ✨ Key Features
+
+- **AI Resume Review:** Analyze resumes and receive structured feedback to improve content and presentation.
+- **AI Resume Tailoring:** Adapt resumes to better match specific job descriptions.
+- **LinkedIn Profile Optimizer:** Improve LinkedIn profiles with AI-generated suggestions.
+- **AI Interview Coach:** Practice interview preparation with AI-powered guidance.
+- **Recruiter Outreach:** Generate professional recruiter messages and outreach content.
+- **Career Score:** Evaluate career readiness and identify areas for improvement.
+- **Job Tracker:** Organize and track job applications.
+- **AI Email Writer:** Generate professional emails with AI assistance.
+- **User Authentication:** Secure sign-in and account management through Clerk.
+- **Real-Time Communication:** Socket.io integration for real-time application updates.
+
+---
+
+## 🎨 UI Design & User Experience
+
+Muse AI uses a clean, minimal and professional visual language designed to keep the workspace intuitive and distraction-free.
+
+### Design System
+
+| Element | Design |
+| :--- | :--- |
+| **Theme** | Light |
+| **Primary Color** | Muted Blue |
+| **Background** | Soft Off-White |
+| **Cards** | White |
+| **Borders** | Subtle Light Grey |
+| **Typography** | Bricolage Grotesque and Instrument Serif |
+| **UI Style** | Minimal, Modern and Professional |
+| **Interactions** | Smooth transitions and subtle hover effects |
+
+### Recent Frontend Redesign
+
+- Replaced the previous dark terracotta theme with a clean light theme.
+- Introduced a blue-based primary and accent color palette.
+- Updated global CSS design tokens for consistent styling.
+- Redesigned Clerk authentication appearance to match the new interface.
+- Updated notification styling with light surfaces and subtle shadows.
+- Replaced the previous star-field atmospheric background with soft blue gradients and a subtle grid.
+- Preserved existing application routes and functionality during the visual redesign.
 
 ---
 
 ## 📐 Production Architecture & Traffic Flow
 
-```
-                                 [ USER CLIENT ]
-                                        │
-                 ┌──────────────────────┴──────────────────────┐
-                 │ HTTPS (Port 443)                            │ HTTPS (Port 443)
-                 ▼                                             ▼
-       [ https://quickai.store ]                    [ https://api.quickai.store ]
-       (Vercel Edge CDN Network)                    (Cloudflare Edge Proxy + DNS)
-                 │                                             │
-                 │ Web Application UI                          │ Cloudflare Encrypted Tunnel
-                 │ (React 19 Single-Page App)                  │ (Zero-Trust Ingress)
-                 │                                             ▼
-                 │                                  [ OCI Host VM: Oracle Linux ]
-                 │                                  (cloudflared daemon)
-                 │                                             │
-                 │ Axios / Fetch REST API Calls                │ Proxy to Host Localhost:30000
-                 └────────────────────────────────────────────►│
-                                                               ▼
-                                               [ K3s Kubernetes NodePort :30000 ]
-                                                               │
-                                                               ▼
-                                                [ K8s Service: quickai-backend ]
-                                                      (ClusterIP :3000)
-                                                               │
-                                       ┌───────────────────────┴───────────────────────┐
-                                       ▼                                               ▼
-                         [ Pod 1: quickai-backend ]                      [ Pod 2: quickai-backend ]
-                              (Port :3000)                                    (Port :3000)
-                                 │       │                                       │       │
-            ┌────────────────────┘       └─────────────────┐                     │       │
-            ▼                                              ▼                     ▼       ▼
-   [ BullMQ Job Queue ]                          [ Neon PostgreSQL ]        (Identical Pod Flow)
-            │                                     (Serverless Cloud DB)
-            ▼
-   [ K8s Service: quickai-redis ]
-   (ClusterIP / DNS quickai-redis:6379)
-            │
-            ▼
-   [ Pod: quickai-redis ]
-   (Redis :6379, noeviction)
-            │
-            ▼
-   [ BullMQ AI Background Workers ]
-   (Gemini 2.5 Flash / OpenRouter / ClipDrop)
+The platform follows a decoupled frontend-backend architecture. The frontend communicates with backend APIs, while Redis and BullMQ support asynchronous AI processing.
+
+```text
+                 [ USER CLIENT ]
+                        |
+             HTTPS (Port 443)
+                        |
+             [ Muse AI Frontend ]
+                 React 19
+                 Vercel
+                        |
+                 Axios / Fetch
+                        |
+                        ▼
+              [ Backend API ]
+              Node.js / Express 5
+                        |
+          ┌─────────────┼─────────────┐
+          |             |             |
+          ▼             ▼             ▼
+   [ Clerk Auth ] [ PostgreSQL ] [ Redis Queue ]
+                  [ Neon DB ]    [ BullMQ ]
+                                      |
+                                      ▼
+                             [ Background Workers ]
+                                      |
+                         ┌────────────┼────────────┐
+                         |            |            |
+                         ▼            ▼            ▼
+                    [ Gemini ]  [ OpenRouter ] [ ClipDrop ]
+                         |
+                         ▼
+                 [ AI Processing ]
+                         |
+                         ▼
+                 [ Generated Result ]
+                         |
+                         ▼
+                 [ Socket.io Updates ]
+                         |
+                         ▼
+                 [ Frontend Workspace ]
 ```
 
----
+### Infrastructure Overview
 
-## 📊 Engineering Impact & Numbers
+The original deployment architecture uses:
 
-> *"If you cannot measure it, you cannot improve it."*  
-> Here is the measured, real-world impact of the optimizations, caching layers, and database re-architecting implemented in this project:
-
-| Metric | Before Optimization | After Optimization | Real-World Impact |
-| :--- | :--- | :--- | :--- |
-| **User History DB Query** | ~82 ms (Seq Scan) | **1.2 ms (B-Tree Scan)** | **~68x speedup** via composite index `(user_id, created_at DESC)` |
-| **Community Feed Query** | ~114 ms (Full Table Scan) | **0.8 ms (Partial Scan)** | **~140x speedup** via partial index `(publish) WHERE publish = true` |
-| **Index Memory Footprint** | 100% table size | **~15% table size** | **85% memory saved** by indexing only published community posts |
-| **Repeated AI Generation** | 3,000–8,000 ms + Token Cost | **< 4 ms (0 Token Cost)** | **60% token savings** via SHA-256 prompt hashing in Redis |
-| **API Response Time for AI** | 15,000–30,000 ms (Blocking) | **< 35 ms (Immediate)** | **99.8% faster HTTP response** via BullMQ asynchronous job queue |
-| **User-Facing AI Uptime** | ~92% (Upstream 429 drops) | **99.95%** | **Zero 500 errors** via triple-tier cascade + cached demo fallbacks |
-| **Cold Startup / DNS Stalls** | ~15% timeout failure rate | **0% DNS failures** | Solved via custom Undici Google DNS resolver for Neon subdomains |
-
----
-
-## 🧠 Architectural Decisions: Why Did We Choose That?
-
-Building for production means every technology choice comes with intentional trade-offs. Here is the rationale behind our key architectural decisions:
-
-### 1. Why K3s on Oracle Cloud (ARM64) instead of Managed EKS/GKE?
-- **Cost vs. Capability**: Managed Kubernetes (EKS/GKE) costs $70+/month before running a single workload. Oracle Cloud's Always Free Tier offers 4 Ampere A1 ARM64 cores and 24GB RAM.
-- **Resource Footprint**: Standard Kubernetes consumes ~2GB RAM just for control plane overhead. **K3s** packages SQLite/etcd, Flannel CNI, and containerd into a single binary consuming `< 512MB RAM`, leaving 23GB+ dedicated to application pods, Redis, and monitoring.
-
-### 2. Why Cloudflare Zero-Trust Tunnel instead of Exposing Public IP/Ports?
-- **Zero Open Inbound Ports**: The Oracle Cloud VM has zero public HTTP/HTTPS ports open to the raw internet.
-- **SSL Termination & Mixed Content Elimination**: The frontend on Vercel runs HTTPS. An insecure `http://<IP>:30000` call would be blocked by modern browsers (mixed content policy). Cloudflare Tunnel terminates SSL at the edge, routes traffic over an outbound-only encrypted tunnel, and delivers traffic locally to `localhost:30000`.
-- **DDoS & Layer 7 WAF**: Cloudflare absorbs SYN floods, bot scrapes, and volumetric attacks before traffic ever reaches our VM.
-
-### 3. Why BullMQ + Redis instead of Direct Synchronous HTTP Calls?
-- **The Event-Loop Bottleneck**: Generative AI queries (e.g. 500-word career evaluations, PDF parsing) can take 10 to 30 seconds. In Node.js, holding open hundreds of concurrent 30s HTTP connections exhausts server sockets and risks gateway timeouts (`504 Gateway Timeout` on Vercel/Cloudflare).
-- **Asynchronous Decoupling**: We adopted an event-driven architecture. The API validates input, queues a task in Redis, and immediately returns `HTTP 202 Accepted` with a `taskId`. Workers process the queue asynchronously and stream results via Socket.io.
-
-### 4. Why Redis Sliding-Window Log over Fixed-Window Rate Limiting?
-- **Eliminating Boundary Bursts**: A fixed-window limiter resetting every minute allows users to send their full quota at `00:59` and again at `01:01` (2x burst).
-- **Sorted Set Precision**: By using Redis `ZSET` (`zRemRangeByScore`, `zCard`, `zAdd`) in an atomic `MULTI/EXEC` transaction, rate limits are computed dynamically over a rolling 60-second window.
-
-### 5. Why a Custom Undici Dispatcher for Neon Serverless PostgreSQL?
-- Node.js's standard `getaddrinfo` uses the Linux host system DNS resolver, which intermittently timed out (`EAI_AGAIN`) on deeply nested Neon serverless subdomains (`ep-silent-union-...neon.tech`).
-- Replaced the default fetch dispatcher with a custom `undici.Agent` that routes DNS queries through Google Public DNS (`8.8.8.8`/`8.8.4.4`) with `ipv4first` preference, guaranteeing instant host resolution.
-
----
-
-## 💥 Failures & Lessons Learned (The Real Engineering Story)
-
-> *"Senior engineering is not about writing bug-free code on the first try; it is about disciplined root-cause analysis, reproducible debugging, and building systems that prevent the same failure twice."*
-
-Here are the real production failures encountered during this rollout and how we solved them:
-
-### Failure 1: The Secret Overwrite Disaster (The Bug That Fooled CI/CD)
-- **What Happened**: After a CI/CD deployment, GitHub Actions reported `Secret configured` and `Deployment successfully rolled out`. All health checks were green. However, every database-dependent API (`/api/user/history`, `/api/ai/career-score`) crashed with `HTTP 500`.
-- **The Mystery**: Decoding the Kubernetes Secret via `kubectl get secret quickai-secrets -o jsonpath... | base64 -d` showed the **real Neon connection string**. Yet the running Pod was crashing.
-- **The Investigation**: We exec'd directly into the running container (`kubectl exec ... -- env | grep DATABASE_URL`). The Pod was holding: `DATABASE_URL=your-neon-postgres-url` (a placeholder!).
-- **Root Cause**: The CI/CD script was executing `kubectl apply -f K8s/`. That directory contained `secret.example.yaml` (intended as documentation), which defined `metadata.name: quickai-secrets`. Moments after GitHub Actions injected the real secret, the wildcard `kubectl apply` quietly overwritten the real secret with the example placeholder.
-- **The Breakthrough**: To verify configuration parity without leaking database credentials into logs, we wrote a SHA-256 hash comparison:
-  ```bash
-  # Secret Hash: 88f7e... != Pod Hash: 83c2a...
-  ```
-- **The Lesson**:
-  1. Never run wildcard `kubectl apply -f directory/` in CI/CD when example files or templates share resource names.
-  2. Pod environment variables are **immutable at process inception** (`execve`). Updating a Kubernetes Secret does not dynamically update environment variables in running containers—pods must be recreated.
-
----
-
-### Failure 2: The Prometheus CNI "No Route to Host" Mystery
-- **What Happened**: We deployed `kube-prometheus-stack` to monitor cluster health. Prometheus UI and Grafana loaded fine over their external NodePorts (`:30001` and `:31000`). But inside Prometheus `/targets`, **every single target was DOWN** with:
-  `dial tcp 10.42.0.47:3000: connect: no route to host`
-- **The False Leads**: It was tempting to blame broken CNI routes, missing Kubernetes NetworkPolicies, or Flannel configuration. But:
-  - Host-to-Pod `curl` worked.
-  - Pod routing tables were mathematically correct.
-  - `kubectl get networkpolicy -A` returned zero policies.
-- **The Packet-Level Discovery**: We entered the Prometheus container network namespace via `nsenter` and ran `tcpdump`:
-  ```bash
-  sudo tcpdump -ni any 'host 10.42.0.50 and host 10.42.0.47 and tcp port 3000'
-  ```
-  We captured outbound `SYN` packets from Prometheus, but **zero `SYN-ACK` responses returned**.
-- **Root Cause**: Oracle Linux's host firewall (`firewalld`) had the physical interface in the `public` zone, while the K3s Flannel bridge interface (`cni0`) was unassigned. Inter-zone forwarding between pods across the bridge was being dropped by the host kernel's `FORWARD` drop policy.
-- **The Fix**: We explicitly added the K3s Pod CIDR (`10.42.0.0/16`) to the firewalld `trusted` zone:
-  ```bash
-  sudo firewall-cmd --permanent --zone=trusted --add-source=10.42.0.0/16
-  sudo firewall-cmd --reload
-  ```
-  Immediately, `tcpdump` captured clean 3-way TCP handshakes (`SYN` -> `SYN-ACK` -> `ACK`), and all Prometheus targets turned **UP (Green)**.
-- **The Lesson**: In Linux networking, `"No route to host"` does not mean the routing table is missing an entry. It is frequently the kernel netfilter/iptables dropping forwarded packets across virtual bridge devices.
-
----
-
-### Failure 3: The Upstream LLM Rate-Limit Spike (HTTP 429)
-- **What Happened**: During heavy testing of resume reviews, OpenRouter hit provider rate limits and started returning `HTTP 429 Too Many Requests`. This cascaded into unhandled 500 errors on the frontend.
-- **The Fix**: We built an automated **Triple-Tier Fallback Cascade**:
-  1. **Tier 1 (OpenRouter Multi-Model)**: Uses an array of backup models (`gemini-2.0-flash-lite`, `llama-3.3-70b`, `nemotron-3.5`).
-  2. **Tier 2 (Google Gemini SDK)**: Automatically switches to direct Google Gemini API if OpenRouter fails.
-  3. **Tier 3 (Graceful Demo Fallbacks)**: Detects `isQuotaError(err)` and returns high-quality, pre-computed demo structures so users never see a broken screen.
-- **The Lesson**: Never build a production AI SaaS dependent on a single upstream provider. Upstream rate limits will happen; your application must gracefully degrade.
+- Vercel for frontend hosting.
+- Cloudflare Zero-Trust Tunnel for backend ingress.
+- Oracle Cloud Infrastructure for backend hosting.
+- K3s Kubernetes for container orchestration.
+- Redis for background job management.
+- Neon PostgreSQL for persistent data storage.
+- Prometheus and Grafana for monitoring and observability.
 
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Frontend**: React 19, Vite, TailwindCSS, Framer Motion, GSAP, Lucide Icons, Clerk React
-- **Backend**: Node.js, Express 5, Socket.io, BullMQ, Neon PostgreSQL, Redis, Cloudinary, Undici
-- **AI Integrations**: Google Gemini API, OpenAI / OpenRouter, ClipDrop API
-- **DevOps & Cloud**: Docker (ARM64), K3s Kubernetes, containerd, GitHub Actions, Oracle Cloud Infrastructure, Cloudflare Zero-Trust Tunnels, Vercel
-- **Observability**: Prometheus Operator, Grafana, Alertmanager, Node Exporter, Kube-State-Metrics
+### Frontend
+
+- **React 19** — Component-based UI development.
+- **Vite** — Fast development server and build tooling.
+- **Tailwind CSS 4** — Utility-first styling and design tokens.
+- **React Router 7** — Client-side routing.
+- **Clerk React** — Authentication and user management.
+- **Axios** — API communication.
+- **Socket.io Client** — Real-time communication.
+- **Framer Motion / GSAP** — UI animations and interactions.
+- **Lucide Icons** — Interface icons.
+
+### Backend
+
+- **Node.js** — JavaScript runtime.
+- **Express 5** — Backend API framework.
+- **Socket.io** — Real-time communication.
+- **BullMQ** — Asynchronous background job processing.
+- **Redis** — Queue management and caching.
+- **Neon PostgreSQL** — Serverless relational database.
+- **Cloudinary** — Media storage and management.
+- **Undici** — HTTP client and connection management.
+
+### AI Integrations
+
+- Google Gemini API
+- OpenRouter
+- ClipDrop API
+
+### DevOps & Cloud
+
+- Docker
+- K3s Kubernetes
+- GitHub Actions
+- Oracle Cloud Infrastructure
+- Cloudflare Zero-Trust Tunnels
+- Vercel
+
+### Monitoring
+
+- Prometheus
+- Grafana
+- Alertmanager
+- Node Exporter
+- Kube-State-Metrics
+
+---
+
+## 🧠 Architectural Decisions
+
+### 1. Why React and Vite?
+
+- **Component Reusability:** Individual UI components can be reused across different pages and tools.
+- **Fast Development:** Vite provides fast startup and hot module replacement.
+- **Maintainability:** A modular component structure makes the frontend easier to extend.
+- **Performance:** Production builds are optimized for deployment.
+
+### 2. Why Clerk Authentication?
+
+- Provides secure authentication workflows.
+- Supports user sign-in and account management.
+- Reduces the need to implement authentication infrastructure from scratch.
+- Integrates directly with the React application.
+
+### 3. Why Redis and BullMQ?
+
+- AI operations can take several seconds to complete.
+- Background queues separate long-running processing from immediate API requests.
+- Redis provides fast queue operations and caching.
+- BullMQ supports retries and asynchronous job execution.
+
+### 4. Why Neon PostgreSQL?
+
+- Provides a managed PostgreSQL database.
+- Supports relational data and structured queries.
+- Offers serverless database infrastructure.
+- Reduces database administration overhead.
+
+### 5. Why Socket.io?
+
+- Enables real-time communication between the frontend and backend.
+- Supports event-based updates.
+- Helps deliver asynchronous processing results to connected clients.
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-Quick_AI/
+MuseAI/
+│
+├── client_3/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ui/
+│   │   │   ├── AnimatedBackground.jsx
+│   │   │   ├── FloatingNav.jsx
+│   │   │   └── ...
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── Home.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── WriteEmail.jsx
+│   │   │   ├── ReviewResume.jsx
+│   │   │   ├── ResumeTailor.jsx
+│   │   │   ├── LinkedinOptimizer.jsx
+│   │   │   ├── InterviewCoach.jsx
+│   │   │   ├── RecruiterOutreach.jsx
+│   │   │   ├── CareerScore.jsx
+│   │   │   └── JobTracker.jsx
+│   │   │
+│   │   ├── lib/
+│   │   │   ├── clerkAppearance.js
+│   │   │   ├── socket.js
+│   │   │   └── utils.js
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/
+│   ├── configs/
+│   ├── controllers/
+│   ├── middlewares/
+│   ├── routes/
+│   ├── scripts/
+│   ├── workers/
+│   └── dockerfile
+│
+├── K8s/
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml            # CI validation (linting, build tests)
-│       └── deploy.yml        # ARM64 Docker buildx & K8s deployment
-├── client_3/                 # Production React 19 frontend
-├── server/                   # Express 5 backend & BullMQ workers
-│   ├── configs/              # DB (custom DNS), Redis, Queue, Cloudinary, OpenRouter
-│   ├── controllers/          # AI generation, job tracker & user controllers
-│   ├── middlewares/          # Clerk auth, sliding-window rate limiter, error handlers
-│   ├── routes/               # Modular Express API routes
-│   ├── scripts/              # Database migration & indexing scripts
-│   ├── workers/              # BullMQ background task workers & handlers
-│   └── dockerfile            # Multi-stage optimized ARM64 Dockerfile
-├── K8s/                      # Kubernetes manifests (Deployment, Service, ConfigMap)
-├── full context project devops , code.md  # Exhaustive engineering guide & post-mortem
-└── readme.md                 # Project summary & architecture breakdown
+│
+└── README.md
 ```
 
 ---
@@ -192,68 +261,200 @@ Quick_AI/
 ## 🚀 Getting Started & Local Development
 
 ### 1. Prerequisites
+
+Make sure you have the following installed:
+
 - Node.js 20+
-- Docker & Docker Compose
+- npm
+- Git
+- Docker (if running containerized services)
 - Redis (local or cloud)
 - PostgreSQL (Neon or local)
 
-### 2. Environment Configuration
+### 2. Clone the Repository
 
-#### Client (`client_3/.env`)
+```bash
+git clone https://github.com/Ritikasingh2004/MuseAI.git
+cd MuseAI
+```
+
+### 3. Frontend Setup
+
+Navigate to the frontend directory:
+
+```bash
+cd client_3
+npm install
+```
+
+Create a `.env` file inside `client_3`:
+
 ```env
 VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 VITE_BASE_URL=http://localhost:3000
 ```
 
-#### Server (`server/.env`)
+Start the development server:
+
+```bash
+npm run dev
+```
+
+The frontend will generally be available at:
+
+```text
+http://localhost:5173
+```
+
+### 4. Backend Setup
+
+Open another terminal:
+
+```bash
+cd server
+npm install
+```
+
+Create a `.env` file inside the `server` directory:
+
 ```env
 PORT=3000
+
 CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 CLERK_SECRET_KEY=your_clerk_secret_key
+
 DATABASE_URL=your_database_url
 REDIS_URL=your_redis_url
+
 GEMINI_API_KEY=your_gemini_key
 OPENROUTER_API_KEY=your_openrouter_key
 CLIPDROP_API_KEY=your_clipdrop_key
+
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_key
 CLOUDINARY_API_SECRET=your_cloudinary_secret
+
 FRONTEND_ORIGIN=http://localhost:5173
 ```
 
-### 3. Running Locally
+Start the backend using the development script configured in your server's `package.json`:
 
 ```bash
-# Run Backend & Workers
-cd server
-npm install
-npm run dev
-
-# In another terminal, run Frontend
-cd client_3
-npm install
 npm run dev
 ```
+
+**Note:** Environment variables are examples. Configure them according to the actual services and integrations enabled in your deployment. Never commit real API keys, database credentials or secret tokens.
 
 ---
 
-## ☸️ Safe Production Kubernetes Deployment
+## ☸️ Deployment & Infrastructure
 
-### Never blindly run `kubectl apply -f K8s/`
-To prevent example templates from overwriting production secrets, apply manifests explicitly:
+The original production deployment design uses containerized services and Kubernetes orchestration.
+
+### Deployment Components
+
+| Component | Responsibility |
+| :--- | :--- |
+| **Docker** | Containerization |
+| **K3s** | Kubernetes orchestration |
+| **Oracle Cloud** | Infrastructure hosting |
+| **Cloudflare Tunnel** | Secure backend ingress |
+| **Vercel** | Frontend hosting |
+| **GitHub Actions** | CI/CD automation |
+| **Redis** | Queue and caching infrastructure |
+| **Neon PostgreSQL** | Persistent database |
+| **Prometheus** | Metrics collection |
+| **Grafana** | Monitoring dashboards |
+
+### Safe Kubernetes Secret Management
+
+Production credentials should be injected through secure Kubernetes Secrets rather than stored directly in deployment manifests.
+
+Example:
 
 ```bash
-# 1. Apply core configuration and services
-kubectl apply -f K8s/configmap.yaml
-kubectl apply -f K8s/service.yaml
-kubectl apply -f K8s/redis.yaml
-
-# 2. Inject production secrets from secure environment
-kubectl create secret generic quickai-secrets \
+kubectl create secret generic museai-secrets \
   --from-env-file=/path/to/production.env \
   --dry-run=client -o yaml | kubectl apply -f -
-
-# 3. Apply deployment and verify rolling update
-kubectl apply -f K8s/deployment.yaml
-kubectl rollout status deployment/quickai-backend --timeout=180s
 ```
+
+Always verify deployment configuration and rollout status after applying infrastructure changes.
+
+---
+
+## 💥 Engineering Challenges & Lessons
+
+### 1. Managing Long-Running AI Requests
+
+**Challenge:** AI generation and document processing can take several seconds, making synchronous requests vulnerable to timeouts.
+
+**Approach:** Use background processing with Redis and BullMQ to decouple long-running tasks from immediate API requests.
+
+**Lesson:** Asynchronous job processing helps improve responsiveness and manage workloads more reliably.
+
+### 2. Handling AI Provider Rate Limits
+
+**Challenge:** External AI providers may return rate-limit errors or experience temporary service interruptions.
+
+**Approach:** Use provider fallback strategies and graceful error handling where configured.
+
+**Lesson:** AI applications should account for upstream service failures instead of assuming every external request will succeed.
+
+### 3. Maintaining a Consistent User Interface
+
+**Challenge:** Different pages and authentication components can develop inconsistent visual styles.
+
+**Approach:** Introduce shared design tokens through global CSS variables and a consistent Clerk appearance configuration.
+
+**Recent Improvement:** Replaced the dark terracotta interface with a light blue design system across the shared frontend theme and background components.
+
+**Lesson:** Centralized design tokens make visual updates easier to maintain across large applications.
+
+### 4. Managing Real-Time Application Updates
+
+**Challenge:** Users need timely feedback when asynchronous operations are being processed.
+
+**Approach:** Use Socket.io for real-time communication between the frontend and backend.
+
+**Lesson:** Event-driven communication can provide a more responsive experience than relying exclusively on repeated polling.
+
+---
+
+## 🔐 Security Considerations
+
+- Use Clerk for authentication.
+- Keep private API keys and credentials in environment variables.
+- Never expose backend secrets through frontend environment variables.
+- Validate incoming API requests.
+- Apply appropriate authentication and authorization checks.
+- Use secure database connections.
+- Configure CORS for trusted frontend origins.
+- Avoid committing `.env` files or production secrets to GitHub.
+
+---
+
+## 📌 Future Improvements
+
+- Expand the AI productivity tool collection.
+- Improve dashboard analytics and activity history.
+- Enhance mobile responsiveness.
+- Add more personalization options.
+- Improve AI response handling and loading states.
+- Expand automated testing and CI/CD coverage.
+- Continue refining the shared UI design system.
+
+---
+
+## 👩‍💻 Author
+
+**Ritika Singh**
+
+GitHub: [@Ritikasingh2004](https://github.com/Ritikasingh2004)
+
+Repository: [MuseAI](https://github.com/Ritikasingh2004/MuseAI)
+
+---
+
+## 📄 License
+
+This project is maintained by its author. Add a license file to the repository if you intend to distribute the project under a specific open-source license.
