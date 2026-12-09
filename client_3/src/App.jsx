@@ -1,3 +1,4 @@
+
 import { Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
@@ -26,24 +27,37 @@ const App = () => {
           duration: 4000,
           style: {
             borderRadius: '10px',
-            background: 'hsl(240 6% 13%)',
-            color: 'hsl(0 0% 98%)',
-            border: '1px solid hsl(240 5% 22%)',
-            boxShadow: '0 8px 32px -12px rgb(0 0 0 / 0.7)',
+            background: '#FFFFFF',
+            color: '#1E293B',
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 8px 24px -8px rgb(15 23 42 / 0.12)',
             fontSize: '14px',
             padding: '12px 16px',
             maxWidth: '380px',
           },
-          success: { iconTheme: { primary: 'hsl(152 60% 45%)', secondary: 'hsl(240 6% 13%)' } },
-          error: { iconTheme: { primary: 'hsl(0 72% 56%)', secondary: 'hsl(240 6% 13%)' } },
+          success: {
+            iconTheme: {
+              primary: '#16A34A',
+              secondary: '#FFFFFF',
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: '#DC2626',
+              secondary: '#FFFFFF',
+            },
+          },
         }}
       />
+
       <Routes>
         <Route path="/" element={<Home />} />
+
         <Route element={<Layout />}>
           <Route path="/linkedin-optimizer" element={<LinkedinOptimizer />} />
           <Route path="/job-tracker" element={<JobTracker />} />
         </Route>
+
         <Route path="/ai" element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="write-email" element={<WriteEmail />} />

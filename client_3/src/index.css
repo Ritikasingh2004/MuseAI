@@ -1,58 +1,56 @@
+
 @import 'tailwindcss';
 
 /* ============================================================
-   QuickAI — "Terracotta Nocturnal"
-   Warm lamplight over ink: near-black stone base, ivory type,
-   terracotta + amber accents, atmospheric depth, film grain.
-   Editorial serif display / Bricolage Grotesque UI.
+   Muse AI — Clean Blue Light Theme
    ============================================================ */
 
 :root {
-  /* Surfaces — warm stone, never neutral grey */
-  --background: 24 12% 4%; /* #0c0a09 base */
-  --surface-1: 24 9% 7%; /* sidebar, topbar, cards */
-  --surface-2: 24 8% 10%; /* inputs, inset blocks */
-  --surface-3: 24 8% 14%; /* hover / raised */
-  --surface-4: 24 8% 18%; /* pressed / highlight */
+  /* Backgrounds and surfaces */
+  --background: 210 30% 98%;
+  --surface-1: 0 0% 100%;
+  --surface-2: 210 25% 97%;
+  --surface-3: 210 22% 94%;
+  --surface-4: 210 20% 91%;
 
-  /* Type — warm ivory hierarchy */
-  --foreground: 36 30% 96%; /* ivory */
-  --muted-foreground: 30 10% 70%;
-  --subtle-foreground: 28 8% 52%;
+  /* Text */
+  --foreground: 222 35% 14%;
+  --muted-foreground: 215 16% 45%;
+  --subtle-foreground: 215 12% 58%;
 
-  --card: 24 9% 7%;
-  --card-foreground: 36 30% 96%;
-  --popover: 24 9% 9%;
-  --popover-foreground: 36 30% 96%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 35% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 35% 14%;
 
-  /* Identity — terracotta primary, amber accent, copper deep */
-  --primary: 17 74% 50%;
-  --primary-foreground: 24 40% 6%;
-  --primary-soft: 17 60% 62%;
-  --accent: 33 88% 56%;
-  --accent-foreground: 24 40% 6%;
-  --copper: 22 62% 38%;
-  --ember: 8 62% 52%;
+  /* Blue identity */
+  --primary: 213 78% 52%;
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 213 75% 45%;
+  --accent: 205 85% 58%;
+  --accent-foreground: 0 0% 100%;
+  --copper: 213 65% 42%;
+  --ember: 215 70% 48%;
 
-  --secondary: 24 8% 13%;
-  --secondary-foreground: 36 30% 96%;
-  --muted: 24 8% 13%;
+  --secondary: 210 25% 94%;
+  --secondary-foreground: 222 35% 18%;
+  --muted: 210 25% 95%;
 
-  /* Status — warm, never harsh */
-  --destructive: 6 62% 55%;
-  --destructive-foreground: 24 40% 6%;
-  --success: 150 42% 46%;
-  --success-foreground: 150 40% 6%;
-  --warning: 38 86% 58%;
-  --warning-foreground: 38 40% 8%;
+  /* Status */
+  --destructive: 0 72% 52%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 145 55% 38%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 90% 48%;
+  --warning-foreground: 0 0% 100%;
 
-  /* Lines & focus */
-  --border: 26 8% 15%;
-  --border-strong: 24 10% 25%;
-  --input: 24 8% 18%;
-  --ring: 33 88% 56%;
+  /* Borders and focus */
+  --border: 214 22% 89%;
+  --border-strong: 214 18% 80%;
+  --input: 214 22% 86%;
+  --ring: 213 78% 52%;
 
-  /* Radius — softer, more crafted */
+  /* Rounded corners */
   --radius-sm: 0.5rem;
   --radius: 0.875rem;
   --radius-lg: 1.25rem;
@@ -104,11 +102,11 @@
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
 
-  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.4);
-  --shadow-card: 0 1px 0 0 hsl(36 30% 96% / 0.03) inset, 0 18px 40px -28px rgb(0 0 0 / 0.9);
-  --shadow-lift: 0 1px 0 0 hsl(36 30% 96% / 0.05) inset, 0 28px 60px -30px rgb(0 0 0 / 0.95);
-  --shadow-elevated: 0 32px 80px -24px rgb(0 0 0 / 0.85);
-  --shadow-glow: 0 14px 44px -14px hsl(var(--primary) / 0.45);
+  --shadow-subtle: 0 1px 3px rgb(15 23 42 / 0.05);
+  --shadow-card: 0 2px 8px rgb(15 23 42 / 0.04), 0 1px 2px rgb(15 23 42 / 0.03);
+  --shadow-lift: 0 12px 28px -12px rgb(15 23 42 / 0.12);
+  --shadow-elevated: 0 20px 45px -18px rgb(15 23 42 / 0.16);
+  --shadow-glow: 0 10px 30px -12px hsl(var(--primary) / 0.25);
 }
 
 body {
@@ -119,7 +117,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* ---------- Typography scale: editorial display + tight UI sans ---------- */
+/* ---------- Typography ---------- */
 
 @utility text-display {
   font-family: var(--font-display);
@@ -180,15 +178,16 @@ body {
   letter-spacing: -0.03em;
 }
 
-/* Italic serif emphasis used across headlines */
+/* Blue gradient headline emphasis */
+
 @utility display-accent {
   font-family: var(--font-display);
   font-style: italic;
   background-image: linear-gradient(
     100deg,
-    hsl(38 90% 78%),
-    hsl(var(--accent)),
-    hsl(var(--primary))
+    hsl(213 80% 48%),
+    hsl(205 85% 58%),
+    hsl(225 75% 62%)
   );
   background-clip: text;
   -webkit-background-clip: text;
@@ -199,18 +198,24 @@ body {
 
 @utility grain {
   position: relative;
+
   &::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.035;
+    opacity: 0.02;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
 @utility hairline-glow {
-  background-image: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.35), transparent);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--primary) / 0.25),
+    transparent
+  );
 }
 
 /* ---------- Motion ---------- */
@@ -236,6 +241,7 @@ body {
     opacity: 0;
     transform: translateY(14px);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -248,6 +254,7 @@ body {
     transform: translateY(22px) scale(0.985);
     filter: blur(6px);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -259,6 +266,7 @@ body {
   from {
     transform: translate3d(-2%, -1%, 0) scale(1.05);
   }
+
   to {
     transform: translate3d(3%, 2%, 0) scale(1.12);
   }
@@ -269,6 +277,7 @@ body {
   100% {
     opacity: 0.15;
   }
+
   50% {
     opacity: 0.75;
   }
@@ -280,9 +289,11 @@ body {
     border-color 0.3s ease,
     box-shadow 0.3s ease,
     background-color 0.3s ease;
+
   &:hover {
     transform: translateY(-3px);
   }
+
   &:active {
     transform: translateY(0) scale(0.995);
   }
@@ -290,6 +301,7 @@ body {
 
 @utility focus-ring {
   outline: none;
+
   &:focus-visible {
     box-shadow:
       0 0 0 2px hsl(var(--background)),
