@@ -88,7 +88,7 @@ function stripMarkdown(markdown) {
     .replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/\*(.*?)\*/g, '$1')
     .replace(/\[(.*?)\]\((.*?)\)/g, '$1 ($2)')
-    .replace(/^[-\*]\s+/gm, '• ');
+    .replace(/^[-*]\s+/gm, 'â€¢ ');
 }
 
 const WriteEmail = () => {
@@ -140,7 +140,7 @@ const WriteEmail = () => {
     } else {
       try {
         emailData = JSON.parse(content);
-      } catch (e) {
+      } catch {
         emailData = { body: content };
       }
     }
@@ -330,7 +330,7 @@ const WriteEmail = () => {
             } else {
               try {
                 itemData = JSON.parse(item.content);
-              } catch (e) {
+              } catch {
                 itemData = { body: item.content };
               }
             }

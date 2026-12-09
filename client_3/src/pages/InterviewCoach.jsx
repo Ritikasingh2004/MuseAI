@@ -425,7 +425,7 @@ const InterviewCoach = () => {
           <HistorySection
             type="interview-session"
             title="Interview History"
-            renderItem={(item, { handleCopy, format }) => {
+            renderItem={(item, { format }) => {
               const content =
                 typeof item.content === 'string' ? JSON.parse(item.content) : item.content;
 

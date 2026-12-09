@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '@clerk/react';
@@ -15,6 +16,7 @@ export default function useJobInsights(applications, { ready = true } = {}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { getToken } = useAuth();
+
   const appsRef = useRef(applications);
   appsRef.current = applications;
 
@@ -23,8 +25,8 @@ export default function useJobInsights(applications, { ready = true } = {}) {
       const token = await getToken();
       const past = await jobTrackerApi.fetchInsightHistory(token);
       setHistory(past);
-    } catch (err) {
-      // Fail silently for history loading
+    } catch {
+      // Fail silently for history loading.
     }
   }, [getToken]);
 
@@ -33,11 +35,21 @@ export default function useJobInsights(applications, { ready = true } = {}) {
       try {
         setLoading(true);
         setError(null);
+
         const token = await getToken();
-        const next = await jobTrackerApi.generateInsights(appsRef.current, mockProfile, token);
+
+        const next = await jobTrackerApi.generateInsights(
+          appsRef.current,
+          mockProfile,
+          token,
+        );
+
         setInsight(next);
         setHistory((prev) => [next, ...prev].slice(0, 24));
-        if (announce) toast.success('Insights recalculated from your latest history');
+
+        if (announce) {
+          toast.success('Insights recalculated from your latest history');
+        }
       } catch (err) {
         setError(err.message || 'Failed to generate insights');
       } finally {
@@ -49,6 +61,7 @@ export default function useJobInsights(applications, { ready = true } = {}) {
 
   useEffect(() => {
     if (!ready) return;
+
     loadHistory();
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps

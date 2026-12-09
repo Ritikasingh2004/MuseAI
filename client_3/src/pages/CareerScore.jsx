@@ -1,3 +1,4 @@
+
 import {
   BarChart3,
   TrendingUp,
@@ -7,11 +8,17 @@ import {
   CheckCircle2,
   Target,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../lib/api';
 import { useAuth } from '@clerk/react';
 import toast from 'react-hot-toast';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import ToolShell from '../components/ToolShell';
 import EmptyState from '../components/EmptyState';
@@ -25,11 +32,14 @@ const CareerScore = () => {
   const [scoreData, setScoreData] = useState(null);
   const { getToken } = useAuth();
 
-  const fetchScore = async () => {
+  const fetchScore = useCallback(async () => {
     try {
       setLoading(true);
+
       const { data } = await api.get('/api/ai/career-score', {
-        headers: { Authorization: `Bearer ${await getToken()}` },
+        headers: {
+          Authorization: `Bearer ${await getToken()}`,
+        },
       });
 
       if (data.success) {
@@ -42,11 +52,11 @@ const CareerScore = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getToken]);
 
   useEffect(() => {
     fetchScore();
-  }, []);
+  }, [fetchScore]);
 
   const headerAction = (
     <Button variant="outline" onClick={fetchScore} loading={loading}>
@@ -121,9 +131,11 @@ const CareerScore = () => {
                   Performance across different areas based on your data
                 </CardDescription>
               </CardHeader>
+
               <CardContent className="space-y-8 pt-8">
                 {['resume', 'linkedin', 'jobMatch', 'communication'].map((cat) => {
                   const val = scoreData.categories?.[cat];
+
                   const labels = {
                     resume: 'Resume Quality',
                     linkedin: 'LinkedIn Optimization',
@@ -134,8 +146,13 @@ const CareerScore = () => {
                   return val ? (
                     <MetricLine key={cat} label={labels[cat]} value={val} />
                   ) : (
-                    <div key={cat} className="flex items-center justify-between gap-4 text-sm">
-                      <span className="font-medium text-foreground">{labels[cat]}</span>
+                    <div
+                      key={cat}
+                      className="flex items-center justify-between gap-4 text-sm"
+                    >
+                      <span className="font-medium text-foreground">
+                        {labels[cat]}
+                      </span>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-subtle-foreground italic">
                         Not analyzed
                       </span>
@@ -152,6 +169,7 @@ const CareerScore = () => {
                     <TrendingUp className="size-4" /> Top Strengths
                   </CardTitle>
                 </CardHeader>
+
                 <CardContent className="pt-5">
                   <ul className="space-y-3">
                     {scoreData.strengths?.map((str, i) => (
@@ -159,11 +177,13 @@ const CareerScore = () => {
                         key={i}
                         className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90"
                       >
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />{' '}
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                         <span className="min-w-0 break-words">{str}</span>
                       </li>
                     ))}
-                    {(!scoreData.strengths || scoreData.strengths.length === 0) && (
+
+                    {(!scoreData.strengths ||
+                      scoreData.strengths.length === 0) && (
                       <li className="text-sm italic text-muted-foreground">
                         No strengths identified yet.
                       </li>
@@ -178,6 +198,7 @@ const CareerScore = () => {
                     <AlertTriangle className="size-4" /> Areas to Improve
                   </CardTitle>
                 </CardHeader>
+
                 <CardContent className="pt-5">
                   <ul className="space-y-3">
                     {scoreData.weaknesses?.map((wk, i) => (
@@ -185,11 +206,13 @@ const CareerScore = () => {
                         key={i}
                         className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90"
                       >
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />{' '}
+                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
                         <span className="min-w-0 break-words">{wk}</span>
                       </li>
                     ))}
-                    {(!scoreData.weaknesses || scoreData.weaknesses.length === 0) && (
+
+                    {(!scoreData.weaknesses ||
+                      scoreData.weaknesses.length === 0) && (
                       <li className="text-sm italic text-muted-foreground">
                         No areas to improve identified yet.
                       </li>
@@ -204,6 +227,7 @@ const CareerScore = () => {
                     <Lightbulb className="size-4" /> High Impact Actions
                   </CardTitle>
                 </CardHeader>
+
                 <CardContent className="pt-5">
                   <ul className="space-y-4">
                     {scoreData.recommendations?.map((rec, i) => (
@@ -214,10 +238,14 @@ const CareerScore = () => {
                         <StatusBadge tone="accent" className="mt-0.5 shrink-0">
                           +{rec.impact}
                         </StatusBadge>
-                        <span className="min-w-0 break-words leading-relaxed">{rec.action}</span>
+                        <span className="min-w-0 break-words leading-relaxed">
+                          {rec.action}
+                        </span>
                       </li>
                     ))}
-                    {(!scoreData.recommendations || scoreData.recommendations.length === 0) && (
+
+                    {(!scoreData.recommendations ||
+                      scoreData.recommendations.length === 0) && (
                       <li className="text-sm italic text-muted-foreground">
                         No recommendations available.
                       </li>
@@ -235,7 +263,10 @@ const CareerScore = () => {
         title="Score History"
         renderItem={(item, { format }) => {
           const content =
-            typeof item.content === 'string' ? JSON.parse(item.content) : item.content;
+            typeof item.content === 'string'
+              ? JSON.parse(item.content)
+              : item.content;
+
           return (
             <div className="p-6">
               <div className="mb-4 flex items-start justify-between gap-4">
@@ -243,20 +274,28 @@ const CareerScore = () => {
                   <p className="mb-1 line-clamp-1 text-sm font-medium text-foreground">
                     {item.prompt || 'Career Score Evaluation'}
                   </p>
-                  <p className="text-xs text-muted-foreground">{format(item.created_at)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {format(item.created_at)}
+                  </p>
                 </div>
-                <StatusBadge tone="accent">{content.overallScore || 0}/100 Score</StatusBadge>
+
+                <StatusBadge tone="accent">
+                  {content.overallScore || 0}/100 Score
+                </StatusBadge>
               </div>
+
               <div className="rounded-lg border border-border bg-surface-2 p-4">
                 <div className="flex flex-wrap gap-4 text-sm text-foreground">
                   <div>
                     <span className="text-muted-foreground">Resume:</span>{' '}
                     {content.categories?.resume || 'N/A'}
                   </div>
+
                   <div>
                     <span className="text-muted-foreground">LinkedIn:</span>{' '}
                     {content.categories?.linkedin || 'N/A'}
                   </div>
+
                   <div>
                     <span className="text-muted-foreground">Interview:</span>{' '}
                     {content.categories?.communication || 'N/A'}

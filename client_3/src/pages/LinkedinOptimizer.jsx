@@ -1,3 +1,4 @@
+
 import { Linkedin, Sparkles, Plus, Trash2, Target } from 'lucide-react';
 import { useState } from 'react';
 import api from '../lib/api';
@@ -36,7 +37,6 @@ const LinkedinOptimizer = () => {
     achievements: '',
   });
   const [posts, setPosts] = useState([]);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [activeAnalysis, setActiveAnalysis] = useState(null);
@@ -128,7 +128,6 @@ const LinkedinOptimizer = () => {
       <Card className="mb-6 overflow-hidden">
         <div className="border-b border-border bg-surface-2 p-5">
           <h3 className="text-h3 mb-4 min-w-0 break-words text-foreground">{title}</h3>
-
           <div className="mb-2">
             <h4 className="text-eyebrow mb-3 text-subtle-foreground">Current</h4>
             <div className="min-w-0 rounded-md bg-surface-1 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words text-muted-foreground">
@@ -202,29 +201,26 @@ const LinkedinOptimizer = () => {
     );
   };
 
-  const IdeaBlock = ({ title, topic, reason, suggestedPost }) => {
-    return (
-      <Card className="mb-6 p-5">
-        <h4 className="text-h3 mb-2 min-w-0 break-words text-foreground">{title}</h4>
-        <div className="mb-4 flex gap-2">
-          <Badge variant="neutral">Topic: {topic}</Badge>
+  const IdeaBlock = ({ title, topic, reason, suggestedPost }) => (
+    <Card className="mb-6 p-5">
+      <h4 className="text-h3 mb-2 min-w-0 break-words text-foreground">{title}</h4>
+      <div className="mb-4 flex gap-2">
+        <Badge variant="neutral">Topic: {topic}</Badge>
+      </div>
+      <p className="mb-5 min-w-0 break-words text-sm leading-relaxed text-muted-foreground">
+        {reason}
+      </p>
+      <div className="rounded-md border border-border bg-primary/5 p-5">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h5 className="text-eyebrow text-primary">Suggested Post</h5>
+          <CopyButton text={suggestedPost} className="h-8" />
         </div>
-        <p className="mb-5 min-w-0 break-words text-sm leading-relaxed text-muted-foreground">
-          {reason}
-        </p>
-
-        <div className="rounded-md border border-border bg-primary/5 p-5">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h5 className="text-eyebrow text-primary">Suggested Post</h5>
-            <CopyButton text={suggestedPost} className="h-8" />
-          </div>
-          <div className="min-w-0 break-words text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-            {suggestedPost}
-          </div>
+        <div className="min-w-0 break-words text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+          {suggestedPost}
         </div>
-      </Card>
-    );
-  };
+      </div>
+    </Card>
+  );
 
   return (
     <ToolShell
@@ -234,7 +230,6 @@ const LinkedinOptimizer = () => {
       width="wide"
     >
       <div className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* LEFT: FORM */}
         <div className="min-w-0 space-y-6 lg:col-span-5">
           <Card className="lg:sticky lg:top-6">
             <CardHeader className="border-b border-border pb-4">
@@ -287,42 +282,23 @@ const LinkedinOptimizer = () => {
                   <h3 className="text-sm font-semibold tracking-wide text-foreground">
                     Optional Sections
                   </h3>
-
-                  <div className="space-y-2.5">
-                    <label className="text-sm font-medium text-muted-foreground">
-                      About / Summary
-                    </label>
-                    <Textarea
-                      name="about"
-                      value={formData.about}
-                      onChange={handleInputChange}
-                      rows={3}
-                      placeholder="Paste your current about section"
-                      className="resize-y"
-                    />
-                  </div>
-                  <div className="space-y-2.5">
-                    <label className="text-sm font-medium text-muted-foreground">Experience</label>
-                    <Textarea
-                      name="experience"
-                      value={formData.experience}
-                      onChange={handleInputChange}
-                      rows={3}
-                      placeholder="Paste your experience entries"
-                      className="resize-y"
-                    />
-                  </div>
-                  <div className="space-y-2.5">
-                    <label className="text-sm font-medium text-muted-foreground">Projects</label>
-                    <Textarea
-                      name="projects"
-                      value={formData.projects}
-                      onChange={handleInputChange}
-                      rows={2}
-                      placeholder="Paste key projects"
-                      className="resize-y"
-                    />
-                  </div>
+                  {[
+                    { name: 'about', label: 'About / Summary', rows: 3, placeholder: 'Paste your current about section' },
+                    { name: 'experience', label: 'Experience', rows: 3, placeholder: 'Paste your experience entries' },
+                    { name: 'projects', label: 'Projects', rows: 2, placeholder: 'Paste key projects' },
+                  ].map((field) => (
+                    <div key={field.name} className="space-y-2.5">
+                      <label className="text-sm font-medium text-muted-foreground">{field.label}</label>
+                      <Textarea
+                        name={field.name}
+                        value={formData[field.name]}
+                        onChange={handleInputChange}
+                        rows={field.rows}
+                        placeholder={field.placeholder}
+                        className="resize-y"
+                      />
+                    </div>
+                  ))}
                   <div className="space-y-2.5">
                     <label className="text-sm font-medium text-muted-foreground">Skills</label>
                     <Input
@@ -337,22 +313,14 @@ const LinkedinOptimizer = () => {
                 <div className="space-y-5 pt-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold tracking-wide text-foreground">
-                        Recent Posts
-                      </h3>
+                      <h3 className="text-sm font-semibold tracking-wide text-foreground">Recent Posts</h3>
                       <p className="mt-1 text-xs text-subtle-foreground">
                         Add up to 10 recent posts for analysis
                       </p>
                     </div>
                     <div className="flex shrink-0 gap-2">
                       {posts.length > 0 && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={clearPosts}
-                          className="h-8 text-xs"
-                        >
+                        <Button type="button" variant="ghost" size="sm" onClick={clearPosts} className="h-8 text-xs">
                           Clear
                         </Button>
                       )}
@@ -408,7 +376,6 @@ const LinkedinOptimizer = () => {
           </Card>
         </div>
 
-        {/* RIGHT: RESULTS */}
         <div className="min-w-0 lg:col-span-7">
           <ResultRegion label="LinkedIn profile analysis">
             {loading ? (
@@ -433,7 +400,6 @@ const LinkedinOptimizer = () => {
               />
             ) : (
               <div className="animate-rise space-y-8">
-                {/* Score & Summary */}
                 <div className="grid grid-cols-2 gap-4">
                   <Card className="relative overflow-hidden p-6">
                     <div className="absolute top-0 right-0 p-4 text-primary opacity-10">
@@ -542,9 +508,7 @@ const LinkedinOptimizer = () => {
                       <CardContent className="space-y-6 pt-6">
                         <div>
                           <div className="mb-3 flex items-center justify-between gap-3">
-                            <h4 className="text-eyebrow text-subtle-foreground">
-                              Recommended Order
-                            </h4>
+                            <h4 className="text-eyebrow text-subtle-foreground">Recommended Order</h4>
                             <CopyButton
                               text={(activeAnalysis.skills.recommendedOrder || []).join(', ')}
                               className="h-8"
@@ -553,9 +517,7 @@ const LinkedinOptimizer = () => {
                           <div className="flex flex-wrap gap-2">
                             {activeAnalysis.skills.recommendedOrder &&
                               activeAnalysis.skills.recommendedOrder.map((s, i) => (
-                                <Badge key={i} variant="accent">
-                                  {s}
-                                </Badge>
+                                <Badge key={i} variant="accent">{s}</Badge>
                               ))}
                           </div>
                         </div>
@@ -564,9 +526,7 @@ const LinkedinOptimizer = () => {
                           activeAnalysis.skills.missingSkills.length > 0 && (
                             <div>
                               <div className="mb-3 flex items-center justify-between gap-3">
-                                <h4 className="text-eyebrow text-subtle-foreground">
-                                  Missing Skills to Add
-                                </h4>
+                                <h4 className="text-eyebrow text-subtle-foreground">Missing Skills to Add</h4>
                                 <CopyButton
                                   text={activeAnalysis.skills.missingSkills.join(', ')}
                                   className="h-8"
@@ -574,11 +534,7 @@ const LinkedinOptimizer = () => {
                               </div>
                               <div className="flex flex-wrap gap-2">
                                 {activeAnalysis.skills.missingSkills.map((s, i) => (
-                                  <Badge
-                                    key={i}
-                                    variant="outline"
-                                    className="border-destructive/30 text-destructive"
-                                  >
+                                  <Badge key={i} variant="outline" className="border-destructive/30 text-destructive">
                                     {s}
                                   </Badge>
                                 ))}
@@ -634,11 +590,10 @@ const LinkedinOptimizer = () => {
         key={historyKey}
         type="linkedin-optimizer"
         title="Optimization History"
-        renderItem={(item, { handleCopy, format }) => {
+        renderItem={(item, { format }) => {
           const content =
             typeof item.content === 'string' ? JSON.parse(item.content) : item.content;
 
-          // Intelligently determine role title
           let roleTitle = content?.targetRole;
           if (
             !roleTitle &&
@@ -652,9 +607,7 @@ const LinkedinOptimizer = () => {
             const match = content.summary.match(/tailored for ([^.]+)/i);
             if (match) roleTitle = match[1].trim();
           }
-          if (!roleTitle) {
-            roleTitle = 'Profile Optimization';
-          }
+          if (!roleTitle) roleTitle = 'Profile Optimization';
 
           return (
             <div
@@ -692,7 +645,6 @@ const LinkedinOptimizer = () => {
         }}
       />
 
-      {/* Interactive Popover Modal Window */}
       {popoverItem &&
         (() => {
           const popoverContent =
@@ -722,7 +674,6 @@ const LinkedinOptimizer = () => {
                 </DialogHeader>
 
                 <DialogBody className="space-y-6 py-5">
-                  {/* Score & Summary Grid */}
                   <div className="grid grid-cols-2 gap-4">
                     <Card className="relative overflow-hidden p-6">
                       <div className="absolute top-0 right-0 p-4 text-primary opacity-10">
@@ -831,9 +782,7 @@ const LinkedinOptimizer = () => {
                         <CardContent className="space-y-6 pt-6">
                           <div>
                             <div className="mb-3 flex items-center justify-between gap-3">
-                              <h4 className="text-eyebrow text-subtle-foreground">
-                                Recommended Order
-                              </h4>
+                              <h4 className="text-eyebrow text-subtle-foreground">Recommended Order</h4>
                               <CopyButton
                                 text={(popoverContent.skills.recommendedOrder || []).join(', ')}
                                 className="h-8"
@@ -842,9 +791,7 @@ const LinkedinOptimizer = () => {
                             <div className="flex flex-wrap gap-2">
                               {popoverContent.skills.recommendedOrder &&
                                 popoverContent.skills.recommendedOrder.map((s, i) => (
-                                  <Badge key={i} variant="accent">
-                                    {s}
-                                  </Badge>
+                                  <Badge key={i} variant="accent">{s}</Badge>
                                 ))}
                             </div>
                           </div>
@@ -853,9 +800,7 @@ const LinkedinOptimizer = () => {
                             popoverContent.skills.missingSkills.length > 0 && (
                               <div>
                                 <div className="mb-3 flex items-center justify-between gap-3">
-                                  <h4 className="text-eyebrow text-subtle-foreground">
-                                    Missing Skills to Add
-                                  </h4>
+                                  <h4 className="text-eyebrow text-subtle-foreground">Missing Skills to Add</h4>
                                   <CopyButton
                                     text={popoverContent.skills.missingSkills.join(', ')}
                                     className="h-8"
@@ -863,11 +808,7 @@ const LinkedinOptimizer = () => {
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                   {popoverContent.skills.missingSkills.map((s, i) => (
-                                    <Badge
-                                      key={i}
-                                      variant="outline"
-                                      className="border-destructive/30 text-destructive"
-                                    >
+                                    <Badge key={i} variant="outline" className="border-destructive/30 text-destructive">
                                       {s}
                                     </Badge>
                                   ))}
